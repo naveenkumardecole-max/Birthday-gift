@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>💌 For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@300;400;500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #c0002a;
+    --red-dark: #8a0020;
+    --red-light: #ff1744;
+    --gold: #ffd700;
+    --pink: #ff6b9d;
+    --cream: #fff5f7;
+    --white: #ffffff;
+    --shadow: 0 8px 32px rgba(192,0,42,0.25);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--red-dark);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* ===== SCREEN SYSTEM ===== */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(20px);
+    overflow-y: auto;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+
+  /* ===== BACKGROUNDS ===== */
+  .bg-crimson {
+    background: radial-gradient(ellipse at top, #e8003a 0%, #8a0020 60%, #4a0010 100%);
+  }
+  .bg-roses {
+    background: radial-gradient(ellipse at center, #c0002a 0%, #7a001a 100%);
+  }
+  .bg-dark {
+    background: linear-gradient(135deg, #1a0008 0%, #3d0015 50%, #1a0008 100%);
+  }
+  .bg-warm {
+    background: radial-gradient(ellipse at bottom, #ff6b35 0%, #c0002a 50%, #7a001a 100%);
+  }
+
+  /* ===== FLOATING HEARTS BG ===== */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .heart-float {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0.08;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.08; }
+    90% { opacity: 0.08; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== CONTENT WRAPPER ===== */
+  .content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* ===== TYPOGRAPHY ===== */
+  .title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: var(--white);
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: #ffb3c6;
+    text-align: center;
+  }
+  .body-text {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.85);
+    text-align: center;
+    line-height: 1.7;
+  }
+  .hint-text {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== POLAROID FRAME ===== */
+  .polaroid {
+    background: white;
+    padding: 12px 12px 40px 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.2);
+    transform: rotate(-2deg);
+    width: 160px;
+    text-align: center;
+  }
+  .polaroid-img {
+    width: 136px;
+    height: 136px;
+    background: linear-gradient(135deg, #ffb3c6, #ff6b9d, #c0002a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    overflow: hidden;
+  }
+  .polaroid-caption {
+    font-family: 'Dancing Script', cursive;
+    font-size: 0.9rem;
+    color: #c0002a;
+    margin-top: 8px;
+  }
+
+  /* ===== PASSCODE BOXES ===== */
+  .passcode-row {
+    display: flex;
+    gap: 12px;
+  }
+  .passcode-box {
+    width: 52px;
+    height: 52px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--gold);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+  }
+  .passcode-box.filled {
+    background: rgba(255,215,0,0.15);
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(255,215,0,0.3);
+  }
+
+  /* ===== KEYPAD ===== */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 220px;
+  }
+  .key {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .key:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+  .key:active { transform: scale(0.95); background: rgba(255,215,0,0.3); border-color: var(--gold); }
+  .key.correct-flash { animation: keyFlash 0.3s ease; }
+  .key.wrong-flash { animation: keyWrong 0.3s ease; }
+  @keyframes keyFlash {
+    0% { background: rgba(255,215,0,0.3); border-color: gold; }
+    100% { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+  }
+  @keyframes keyWrong {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); background: rgba(255,50,50,0.3); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    padding: 14px 36px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #7a0020;
+    box-shadow: 0 4px 20px rgba(255,215,0,0.4);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,215,0,0.5); }
+  .btn-gold:active { transform: translateY(0); }
+  .btn-green {
+    background: linear-gradient(135deg, #00c853, #00e676);
+    color: white;
+    box-shadow: 0 4px 20px rgba(0,200,83,0.4);
+    flex: 1;
+  }
+  .btn-gray {
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    flex: 1;
+  }
+  .btn-gray:hover { background: rgba(255,255,255,0.2); }
+  .btn-pink {
+    background: linear-gradient(135deg, #ff6b9d, #ff1744);
+    color: white;
+    box-shadow: 0 4px 20px rgba(255,107,157,0.4);
+  }
+  .btn-row { display: flex; gap: 12px; width: 100%; }
+
+  /* ===== GIFT BOX ===== */
+  .gift-box {
+    font-size: 6rem;
+    animation: giftBounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+  }
+  @keyframes giftBounce {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+
+  /* ===== CAKE ===== */
+  .cake-emoji {
+    font-size: 7rem;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.3));
+    animation: cakeFloat 3s ease-in-out infinite;
+  }
+  @keyframes cakeFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .cake-emoji.blown { animation: none; }
+
+  /* ===== CONFETTI ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    opacity: 0;
+    animation: confettiFall linear forwards;
+    z-index: 100;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotateZ(0); }
+    100% { opacity: 0; transform: translateY(110vh) rotateZ(720deg); }
+  }
+
+  /* ===== HUB ICONS ===== */
+  .hub-grid {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+  }
+  .hub-btn {
+    width: 90px;
+    height: 90px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+    font-size: 2rem;
+    color: white;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hub-btn span.label {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+  }
+  .hub-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-4px); border-color: rgba(255,215,0,0.5); }
+  .hub-btn:active { transform: translateY(0); }
+  .hub-btn.done { border-color: var(--gold); background: rgba(255,215,0,0.1); }
+  .hub-btn.done::after { content: '✓'; position: absolute; top: 4px; right: 4px; font-size: 0.7rem; color: gold; }
+
+  /* ===== SCRAPBOOK ===== */
+  .scrapbook {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .photo-slot {
+    background: white;
+    padding: 8px 8px 28px 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    transform: rotate(var(--rot, 0deg));
+  }
+  .photo-slot:nth-child(2) { --rot: 2deg; }
+  .photo-slot:nth-child(3) { --rot: -1.5deg; }
+  .photo-slot:nth-child(4) { --rot: 3deg; }
+  .photo-inner {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+  .photo-inner img, .polaroid-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-caption {
+    font-size: 1.3rem;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* ===== LETTER ===== */
+  .letter-paper {
+    background: #fffdf5;
+    border-radius: 4px;
+    padding: 28px 24px;
+    width: 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(0,0,0,0.05);
+    position: relative;
+  }
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    left: 40px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(255,100,100,0.2);
+  }
+  .letter-lines {
+    background: repeating-linear-gradient(transparent, transparent 27px, rgba(100,100,255,0.08) 27px, rgba(100,100,255,0.08) 28px);
+  }
+  .letter-text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.05rem;
+    color: #333;
+    line-height: 1.85;
+  }
+  .letter-sign {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.2rem;
+    color: #c0002a;
+    text-align: right;
+    margin-top: 16px;
+  }
+
+  /* ===== VIDEO PAGE ===== */
+  .video-frame {
+    width: 100%;
+    aspect-ratio: 9/16;
+    max-height: 50vh;
+    background: rgba(0,0,0,0.4);
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* ===== SUCCESS ANIMATION ===== */
+  .success-emoji {
+    font-size: 5rem;
+    animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    opacity: 0;
+  }
+  @keyframes successPop {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== BACK BTN ===== */
+  .back-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    backdrop-filter: blur(10px);
+    z-index: 10;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* ===== PLEADING FACE ===== */
+  .plead-emoji {
+    font-size: 5rem;
+    animation: pleadShake 1.5s ease-in-out infinite;
+  }
+  @keyframes pleadShake {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  /* ===== MYSTERY BOX ===== */
+  .mystery-box {
+    font-size: 5rem;
+    animation: mysteryPulse 2s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes mysteryPulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(255,215,0,0.3)); }
+    50% { transform: scale(1.1); filter: drop-shadow(0 0 25px rgba(255,215,0,0.6)); }
+  }
+
+  /* ===== STICKER DECORATIONS ===== */
+  .sticker {
+    position: absolute;
+    font-size: 1.5rem;
+    pointer-events: none;
+    animation: stickerWiggle 3s ease-in-out infinite;
+  }
+  @keyframes stickerWiggle {
+    0%, 100% { transform: rotate(var(--r, -10deg)); }
+    50% { transform: rotate(calc(var(--r, -10deg) * -1)); }
+  }
+
+  /* ===== SMOKE ===== */
+  .smoke {
+    font-size: 1.5rem;
+    opacity: 0;
+    animation: smokeRise 2s ease-out forwards;
+  }
+  @keyframes smokeRise {
+    0% { opacity: 0.8; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-40px) scale(2); }
+  }
+
+  /* ===== PROGRESS DOTS ===== */
+  .progress-row {
+    display: flex;
+    gap: 6px;
+  }
+  .prog-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: all 0.3s;
+  }
+  .prog-dot.done { background: var(--gold); box-shadow: 0 0 8px rgba(255,215,0,0.5); }
+
+  /* scrollable inner */
+  .scrollable { overflow-y: auto; max-height: 70vh; width: 100%; }
+
+  /* ===== WASHI TAPE ===== */
+  .washi {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    background: rgba(255,182,193,0.7);
+    width: 50px;
+    height: 18px;
+    border-radius: 2px;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ==================== SCREEN 1: PASSCODE (nothing entered) ==================== -->
+<div class="screen bg-crimson active" id="s1">
+  <div class="content">
+    <div style="display:flex;gap:20px;align-items:center;width:100%">
+      <div class="polaroid">
+        <div class="polaroid-img"><img src="https://i.postimg.cc/MHjxBvJQ/IMG-20260613-WA0021.jpg" alt="cutie pie"></div>
+        <div class="polaroid-caption">🫶cutie pie</div>
+      </div>
+      <div style="flex:1">
+        <div class="title" style="font-size:1.5rem">Enter the passcode</div>
+        <div class="hint-text" style="margin-top:6px">hint : ur bday 🎇</div>
+      </div>
+    </div>
+    <div class="passcode-row">
+      <div class="passcode-box" id="p1-b1"></div>
+      <div class="passcode-box" id="p1-b2"></div>
+      <div class="passcode-box" id="p1-b3"></div>
+      <div class="passcode-box" id="p1-b4"></div>
+    </div>
+    <div class="keypad">
+      <div class="key" onclick="pressKey(1,'1',this,true)">1</div>
+      <div class="key" onclick="pressKey(1,'0')">2</div>
+      <div class="key" onclick="pressKey(1,'0')">3</div>
+      <div class="key" onclick="pressKey(1,'0')">4</div>
+      <div class="key" onclick="pressKey(1,'0')">5</div>
+      <div class="key" onclick="pressKey(1,'0')">6</div>
+      <div class="key" onclick="pressKey(1,'0')">7</div>
+      <div class="key" onclick="pressKey(1,'0')">8</div>
+      <div class="key" onclick="pressKey(1,'0')">9</div>
+      <div class="key" onclick="pressKey(1,'0')">*</div>
+      <div class="key" onclick="pressKey(1,'0')">0</div>
+      <div class="key" onclick="pressKey(1,'0')">#</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: PASSCODE (1 entered) ==================== -->
+<div class="screen bg-crimson" id="s2">
+  <div class="content">
+    <div style="display:flex;gap:20px;align-items:center;width:100%">
+      <div class="polaroid">
+        <div class="polaroid-img"><img src="https://i.postimg.cc/MHjxBvJQ/IMG-20260613-WA0021.jpg" alt="cutie pie"></div>
+        <div class="polaroid-caption">🫶cutie pie</div>
+      </div>
+      <div style="flex:1">
+        <div class="title" style="font-size:1.5rem">Enter the passcode</div>
+        <div class="hint-text" style="margin-top:6px">hint : ur bday 🎇</div>
+      </div>
+    </div>
+    <div class="passcode-row">
+      <div class="passcode-box filled">●</div>
+      <div class="passcode-box" id="p2-b2"></div>
+      <div class="passcode-box" id="p2-b3"></div>
+      <div class="passcode-box" id="p2-b4"></div>
+    </div>
+    <div class="keypad">
+      <div class="key" onclick="pressKey(2,'0')">1</div>
+      <div class="key" onclick="pressKey(2,'0')">2</div>
+      <div class="key" onclick="pressKey(2,'0')">3</div>
+      <div class="key" onclick="pressKey(2,'4',this,true)">4</div>
+      <div class="key" onclick="pressKey(2,'0')">5</div>
+      <div class="key" onclick="pressKey(2,'0')">6</div>
+      <div class="key" onclick="pressKey(2,'0')">7</div>
+      <div class="key" onclick="pressKey(2,'0')">8</div>
+      <div class="key" onclick="pressKey(2,'0')">9</div>
+      <div class="key" onclick="pressKey(2,'0')">*</div>
+      <div class="key" onclick="pressKey(2,'0')">0</div>
+      <div class="key" onclick="pressKey(2,'0')">#</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: PASSCODE (14 entered) ==================== -->
+<div class="screen bg-crimson" id="s3">
+  <div class="content">
+    <div style="display:flex;gap:20px;align-items:center;width:100%">
+      <div class="polaroid">
+        <div class="polaroid-img"><img src="https://i.postimg.cc/MHjxBvJQ/IMG-20260613-WA0021.jpg" alt="cutie pie"></div>
+        <div class="polaroid-caption">🫶cutie pie</div>
+      </div>
+      <div style="flex:1">
+        <div class="title" style="font-size:1.5rem">Enter the passcode</div>
+        <div class="hint-text" style="margin-top:6px">hint : ur bday 🎇</div>
+      </div>
+    </div>
+    <div class="passcode-row">
+      <div class="passcode-box filled">●</div>
+      <div class="passcode-box filled">●</div>
+      <div class="passcode-box" id="p3-b3"></div>
+      <div class="passcode-box" id="p3-b4"></div>
+    </div>
+    <div class="keypad">
+      <div class="key" onclick="pressKey(3,'0')">1</div>
+      <div class="key" onclick="pressKey(3,'0')">2</div>
+      <div class="key" onclick="pressKey(3,'0')">3</div>
+      <div class="key" onclick="pressKey(3,'0')">4</div>
+      <div class="key" onclick="pressKey(3,'0')">5</div>
+      <div class="key" onclick="pressKey(3,'0')">6</div>
+      <div class="key" onclick="pressKey(3,'0')">7</div>
+      <div class="key" onclick="pressKey(3,'0')">8</div>
+      <div class="key" onclick="pressKey(3,'0')">9</div>
+      <div class="key" onclick="pressKey(3,'0')">*</div>
+      <div class="key" onclick="pressKey(3,'0',this,true)">0</div>
+      <div class="key" onclick="pressKey(3,'0')">#</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 4: PASSCODE (140 entered) ==================== -->
+<div class="screen bg-crimson" id="s4">
+  <div class="content">
+    <div style="display:flex;gap:20px;align-items:center;width:100%">
+      <div class="polaroid">
+        <div class="polaroid-img"><img src="https://i.postimg.cc/MHjxBvJQ/IMG-20260613-WA0021.jpg" alt="cutie pie"></div>
+        <div class="polaroid-caption">🫶cutie pie</div>
+      </div>
+      <div style="flex:1">
+        <div class="title" style="font-size:1.5rem">Enter the passcode</div>
+        <div class="hint-text" style="margin-top:6px">hint : ur bday 🎇</div>
+      </div>
+    </div>
+    <div class="passcode-row">
+      <div class="passcode-box filled">●</div>
+      <div class="passcode-box filled">●</div>
+      <div class="passcode-box filled">●</div>
+      <div class="passcode-box" id="p4-b4"></div>
+    </div>
+    <div class="keypad">
+      <div class="key" onclick="pressKey(4,'0')">1</div>
+      <div class="key" onclick="pressKey(4,'0')">2</div>
+      <div class="key" onclick="pressKey(4,'0')">3</div>
+      <div class="key" onclick="pressKey(4,'0')">4</div>
+      <div class="key" onclick="pressKey(4,'0')">5</div>
+      <div class="key" onclick="pressKey(4,'6',this,true)">6</div>
+      <div class="key" onclick="pressKey(4,'0')">7</div>
+      <div class="key" onclick="pressKey(4,'0')">8</div>
+      <div class="key" onclick="pressKey(4,'0')">9</div>
+      <div class="key" onclick="pressKey(4,'0')">*</div>
+      <div class="key" onclick="pressKey(4,'0')">0</div>
+      <div class="key" onclick="pressKey(4,'0')">#</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 5: ACCESS GRANTED ==================== -->
+<div class="screen bg-warm" id="s5">
+  <div class="content" style="gap:16px">
+    <span style="--rot:-10deg" class="sticker" style="top:10%;left:5%">🎉</span>
+    <span style="--rot:8deg" class="sticker" style="top:10%;right:8%">🎊</span>
+    <div class="success-emoji">🎊</div>
+    <div class="title" style="font-size:1.8rem;animation:successPop 0.5s 0.2s both">CONGRATULATIONS!</div>
+    <div class="subtitle" style="animation:successPop 0.5s 0.4s both">Today is your day! 🥳</div>
+    <div style="display:flex;gap:12px;font-size:2rem;animation:successPop 0.5s 0.6s both">🎈🎂🎁🌹🎈</div>
+    <div class="body-text" style="animation:successPop 0.5s 0.8s both">you cracked it gurl❣️😂<br>Now your special surprise awaits... 💌</div>
+    <button class="btn btn-gold" onclick="goTo('s6')" style="animation:successPop 0.5s 1s both">CONTINUE →</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 6: GIFT PROPOSAL ==================== -->
+<div class="screen bg-crimson" id="s6">
+  <div class="content">
+    <div class="title">Happy birthday cutie pie 🎉 😌🫶❣️</div>
+    <div class="subtitle">Do you wanna open your gift?</div>
+    <div class="gift-box">🎁</div>
+    <div class="body-text">Something special is waiting<br>just for you inside... 💕</div>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="goTo('s8')">YES! 🎉</button>
+      <button class="btn btn-gray" onclick="goTo('s7')">No...</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 7: TRAP PAGE ==================== -->
+<div class="screen bg-dark" id="s7">
+  <div class="content">
+    <div class="plead-emoji">🥺</div>
+    <div class="title">pretty please!</div>
+    <div class="subtitle">I worked so hard on this 🥹</div>
+    <div class="body-text">You can't say no to this face...<br>Come on, just one peek? 👉👈</div>
+    <button class="btn btn-pink" onclick="goTo('s6')">okay fine, TRY AGAIN 💕</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 8: CAKE LIT ==================== -->
+<div class="screen bg-roses" id="s8">
+  <div class="content">
+    <div class="title">Make a wish... ✨</div>
+    <div class="subtitle">Close your eyes first 😌</div>
+    <div class="cake-emoji" id="cakeLit">🎂</div>
+    <div class="body-text">Think of something beautiful.<br>Something just for you. 💭</div>
+    <button class="btn btn-gold" onclick="blowCandles()">💨 BLOW!</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 9: CAKE BLOWN ==================== -->
+<div class="screen bg-roses" id="s9">
+  <div class="content">
+    <div class="title">Happy birthday<br>cutie pie! 🎉 😌🫶❣️</div>
+    <div style="position:relative;display:inline-block">
+      <div class="cake-emoji blown">🍰</div>
+      <div class="smoke" id="smoke1" style="position:absolute;top:-10px;left:30%">💨</div>
+      <div class="smoke" id="smoke2" style="position:absolute;top:-10px;left:55%;animation-delay:0.2s">💨</div>
+    </div>
+    <div class="subtitle">Your wish is already coming true 🌟</div>
+    <div style="background:rgba(255,255,255,0.1);border-radius:16px;padding:16px;backdrop-filter:blur(10px)">
+      <div class="body-text">🥹 Another year wiser, another year more beautiful. I'm so lucky to know you.</div>
+    </div>
+    <button class="btn btn-gold" onclick="goTo('s10')">NEXT →</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 10: HUB ==================== -->
+<div class="screen bg-crimson" id="s10">
+  <div class="content">
+    <div class="title">These are for you! 🎀</div>
+    <div class="subtitle">Choose one to open:</div>
+    <div class="progress-row" id="hubProgress">
+      <div class="prog-dot" id="dot-cam"></div>
+      <div class="prog-dot" id="dot-letter"></div>
+      <div class="prog-dot" id="dot-star"></div>
+    </div>
+    <div class="hub-grid">
+      <div class="hub-btn" id="hub-cam" onclick="goToHub('s11','dot-cam','hub-cam')">
+        <span>📸</span>
+        <span class="label">Photos</span>
+      </div>
+      <div class="hub-btn" id="hub-letter" onclick="goToHub('s12','dot-letter','hub-letter')">
+        <span>💌</span>
+        <span class="label">Letter</span>
+      </div>
+      <div class="hub-btn" id="hub-star" onclick="goToHub('s13','dot-star','hub-star')">
+        <span>⭐</span>
+        <span class="label">Secret</span>
+      </div>
+    </div>
+    <div class="body-text hint-text">Open all three to unlock the final surprise!</div>
+    <button class="btn btn-gold" id="finalBtn" onclick="goTo('s14')" style="display:none">🎬 Final Surprise!</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 11: SCRAPBOOK ==================== -->
+<div class="screen bg-dark" id="s11">
+  <button class="back-btn" onclick="goTo('s10')">← Back</button>
+  <div class="content scrollable" style="padding-top:60px">
+    <div class="title">Our Memories 📸</div>
+    <div class="subtitle">Golden moments</div>
+    <div class="scrapbook">
+      <div class="photo-slot" style="position:relative">
+        <div class="washi"></div>
+        <div class="photo-inner"><img src="https://i.postimg.cc/SscbQH6X/Screenshot-2025-04-05-00-52-12-52-99c04817c0de5652397fc8b56c3b3817.jpg" alt=""></div>
+        <div class="photo-caption">💕✨</div>
+      </div>
+      <div class="photo-slot">
+        <div class="photo-inner"><img src="https://i.postimg.cc/sDTd2YhH/IMG-20250701-WA0003.jpg" alt=""></div>
+        <div class="photo-caption">😄🎉</div>
+      </div>
+      <div class="photo-slot">
+        <div class="photo-inner"><img src="https://i.postimg.cc/bYR46x3q/IMG-20250903-WA0010.jpg" alt=""></div>
+        <div class="photo-caption">🌊💙</div>
+      </div>
+      <div class="photo-slot" style="position:relative">
+        <div class="washi" style="transform:translateX(-50%) rotate(3deg)"></div>
+        <div class="photo-inner"><img src="https://i.postimg.cc/4y42C0Bp/Screenshot-2025-07-27-11-42-55-11-1c337646f29875672b5a61192b9010f9.jpg" alt=""></div>
+        <div class="photo-caption">🌙⭐</div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ==================== SCREEN 12: LOVE LETTER ==================== -->
+<div class="screen bg-dark" id="s12">
+  <button class="back-btn" onclick="goTo('s10')">← Back</button>
+  <div class="content scrollable" style="padding-top:60px">
+    <div class="title">A Letter For You 💌</div>
+    <div class="letter-paper letter-lines">
+      <div class="letter-text">
+        Dear Jemshina 🌼,<br><br>
+        Sometimes I wonder how two people who were complete strangers can become such an important part of each other's everyday life. ✨<br><br>
+        When we first started talking, I never imagined that our conversations would become something I would genuinely look forward to. Somewhere between discussions about exams 📚, random chats 💬, and sharing small moments of our days, you became one of the people I value the most. 🤍<br><br>
+        What I admire most about you is not something extraordinary that the world would notice immediately. It is the quiet things — your kindness 🌸, your sincerity 🤍, your calm nature 🌿, and the way you remain yourself despite everything around you.<br><br>
+        Life has a strange way of taking people on different paths 🛤️, and none of us truly know what the future holds. But if there is one thing I know for certain, it is that meeting you has been one of the most meaningful parts of my college life. 🌙<br><br>
+        I don't write this expecting anything from you. I don't write it to change anything between us. I simply felt that some people deserve to know the impact they have on another person's life, and you are one of those people. 🌼<br><br>
+        No matter where life takes us in the coming years, I hope you continue to smile 😊, grow 🌱, achieve your dreams ⭐, and find the happiness you truly deserve. 💫<br><br>
+        And if one day, when we both look back at these college years, I hope you remember that there was someone who genuinely cared about you 🤍, respected you 🌿, and always wished the very best for you. ✨<br><br>
+        Take care, always. 🌷
+      </div>
+      <div class="letter-sign">— Naveen 🤍</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 13: MYSTERY / STAR ==================== -->
+<div class="screen bg-dark" id="s13">
+  <button class="back-btn" onclick="goTo('s10')">← Back</button>
+  <div class="content">
+    <div class="title">And now...<br>your secret gift ⭐</div>
+    <div class="subtitle">Something special awaits</div>
+    <div class="mystery-box" onclick="goTo('s14')">🎬</div>
+    <div class="body-text">A very special performance<br>just for you... are you ready? 🎭</div>
+    <button class="btn btn-pink" onclick="goTo('s14')">CLICK FOR THE REVEAL! ✨</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 14: VIDEO ==================== -->
+<div class="screen bg-dark" id="s14">
+  <div class="content scrollable">
+    <div class="title">A Special Performance<br>Just For You! 💃✨</div>
+    <div class="video-frame" id="videoArea">
+      <iframe width="100%" height="100%" src="https://www.youtube.com/embed/unrYENHmlEg" title="Special video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border:none;"></iframe>
+    </div>
+    <div class="body-text">Made with all my love,<br>just for your birthday 🥰</div>
+    <div style="display:flex;gap:8px;font-size:1.8rem">🌹💌🎂⭐💕</div>
+    <button class="btn btn-gold" onclick="goTo('s6')">Replay from start 🔁</button>
+  </div>
+</div>
+
+<script>
+// ===== FLOATING HEARTS =====
+const heartsBg = document.getElementById('heartsBg');
+['❤️','💕','💗','💖','💝','🌹','💌','✨'].forEach((h, i) => {
+  const el = document.createElement('div');
+  el.className = 'heart-float';
+  el.textContent = h;
+  el.style.cssText = `left:${Math.random()*100}%;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*8}s;font-size:${0.8+Math.random()*1.2}rem;`;
+  heartsBg.appendChild(el);
+});
+
+// ===== SCREEN NAVIGATION =====
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  target.classList.add('active');
+  target.scrollTop = 0;
+}
+
+// ===== PASSCODE LOGIC (1406) =====
+const passcodeMap = {
+  1: { correct: '1', next: 's2' },
+  2: { correct: '4', next: 's3' },
+  3: { correct: '0', next: 's4' },
+  4: { correct: '6', next: 's5' }
+};
+
+function pressKey(step, val, el, isCorrect) {
+  if (isCorrect) {
+    if (el) {
+      el.classList.add('correct-flash');
+      setTimeout(() => el.classList.remove('correct-flash'), 300);
+    }
+    setTimeout(() => goTo(passcodeMap[step].next), 200);
+  } else {
+    if (el) { el.classList.add('wrong-flash'); setTimeout(() => el.classList.remove('wrong-flash'), 300); }
+    // Shake passcode boxes
+    const screen = document.getElementById('s' + step);
+    screen.querySelectorAll('.passcode-box').forEach(b => {
+      b.style.animation = 'keyWrong 0.3s ease';
+      setTimeout(() => b.style.animation = '', 300);
+    });
+    setTimeout(() => goTo('s1'), 400);
+  }
+}
+
+// ===== BLOW CANDLES =====
+function blowCandles() {
+  const btn = document.querySelector('#s8 .btn');
+  btn.textContent = '💨💨💨';
+  btn.disabled = true;
+  launchConfetti();
+  setTimeout(() => {
+    goTo('s9');
+    btn.textContent = '💨 BLOW!';
+    btn.disabled = false;
+  }, 500);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const colors = ['#ffd700','#ff6b9d','#ff1744','#ffffff','#00e676','#ff6b35'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;border-radius:${Math.random()>0.5?'50%':'2px'};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+// ===== HUB LOGIC =====
+const hubVisited = { cam: false, letter: false, star: false };
+function goToHub(screenId, dotId, hubId) {
+  const key = hubId.replace('hub-', '');
+  hubVisited[key] = true;
+  document.getElementById(dotId).classList.add('done');
+  document.getElementById(hubId).classList.add('done');
+  checkAllHubDone();
+  goTo(screenId);
+}
+function checkAllHubDone() {
+  if (hubVisited.cam && hubVisited.letter && hubVisited.star) {
+    document.getElementById('finalBtn').style.display = 'block';
+    launchConfetti();
+  }
+}
+</script>
+</body>
+</html>
